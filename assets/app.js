@@ -57,12 +57,11 @@ const renderReports = () => {
   }
 }
 
-const loadReports = async () => {
-  const response = await fetch('reports/manifest.json', { cache: 'no-store' })
-  if (!response.ok) {
-    throw new Error(`Failed to load report manifest: ${response.status}`)
+const loadReports = () => {
+  const payload = window.__FAIR_J_MANIFEST__
+  if (!payload) {
+    throw new Error('Failed to load report manifest')
   }
-  const payload = await response.json()
   state.reports = payload.reports || []
   renderReports()
 }
@@ -75,9 +74,11 @@ window.addEventListener('hashchange', () => {
   }
 })
 
-loadReports().catch((error) => {
+try {
+  loadReports()
+} catch (error) {
   const list = byId('report-list')
   if (list) {
     list.innerHTML = `<p>${error.message}</p>`
   }
-})
+}
